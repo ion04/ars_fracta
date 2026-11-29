@@ -10,6 +10,7 @@
 
 #include "core/fractal/Fractal.h"
 #include "gui/MainWindow.h"
+#include "gui/UiKit.h"
 #include "render/Window.h"
 #include "utils/Config.h"
 #include "utils/ImageLoader.h"
@@ -63,7 +64,7 @@ int main(int argc, char** argv) {
 
     gui::MainWindow app(window);
     app.setParams(config.fractal);
-    if (!app.init()) return 1;
+    if (!app.init(config, configPath)) return 1;
     // стартовая камера по типу (пейзаж/побережье); коэффициенты — в render/Camera.h
     app.applyDefaultCamera();
 
@@ -90,11 +91,20 @@ int main(int argc, char** argv) {
     }
 
     double last = glfwGetTime();
+    bool f11Pressed = false;
     while (!window.shouldClose()) {
         window.pollEvents();
 
         if (glfwGetKey(window.handle(), GLFW_KEY_ESCAPE) == GLFW_PRESS) {
             glfwSetWindowShouldClose(window.handle(), GLFW_TRUE);
+        }
+
+        int f11State = glfwGetKey(window.handle(), GLFW_KEY_F11);
+        if (f11State == GLFW_PRESS && !f11Pressed) {
+            window.setFullscreen(!window.settings().fullscreen);
+            f11Pressed = true;
+        } else if (f11State == GLFW_RELEASE) {
+            f11Pressed = false;
         }
 
         const double now = glfwGetTime();
@@ -110,6 +120,7 @@ int main(int argc, char** argv) {
     out.windowWidth = window.width();
     out.windowHeight = window.height();
     out.fractal = app.params();
+    out.darkTheme = ars::gui::ui::g_darkTheme;
     utils::Config::save(configPath, out);
 
     return 0;

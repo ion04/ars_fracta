@@ -99,4 +99,25 @@ void Window::swapBuffers() { glfwSwapBuffers(window_); }
 
 bool Window::shouldClose() const { return glfwWindowShouldClose(window_) != 0; }
 
+void Window::setFullscreen(bool fullscreen) {
+    if (!window_) return;
+
+    GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+    if (fullscreen && monitor) {
+        const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+        int x, y;
+        glfwGetMonitorPos(monitor, &x, &y);
+        glfwSetWindowMonitor(window_, nullptr, x, y, mode->width, mode->height, mode->refreshRate);
+        glfwSetWindowAttrib(window_, GLFW_DECORATED, GLFW_TRUE);
+        width_ = mode->width;
+        height_ = mode->height;
+    } else {
+        glfwSetWindowMonitor(window_, nullptr, 100, 100, settings_.width, settings_.height, 0);
+        glfwSetWindowAttrib(window_, GLFW_DECORATED, GLFW_TRUE);
+        width_ = settings_.width;
+        height_ = settings_.height;
+    }
+    settings_.fullscreen = fullscreen;
+}
+
 } // namespace ars::render

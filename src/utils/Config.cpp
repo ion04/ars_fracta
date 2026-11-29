@@ -101,6 +101,7 @@ bool Config::save(const std::string& filePath, const ConfigData& data) {
         j["windowWidth"] = data.windowWidth;
         j["windowHeight"] = data.windowHeight;
         j["fractal"] = fractalToJson(data.fractal);
+        j["darkTheme"] = data.darkTheme;
         std::ofstream f(filePath);
         if (!f) return false;
         f << j.dump(4);
@@ -120,6 +121,7 @@ bool Config::load(const std::string& filePath, ConfigData& data) {
         if (j.contains("windowWidth"))  data.windowWidth = j["windowWidth"].get<int>();
         if (j.contains("windowHeight")) data.windowHeight = j["windowHeight"].get<int>();
         if (j.contains("fractal"))      data.fractal = fractalFromJson(j["fractal"]);
+        if (j.contains("darkTheme"))    data.darkTheme = j["darkTheme"].get<bool>();
         return true;
     } catch (const std::exception& e) {
         std::cerr << "[Config] load failed: " << e.what() << '\n';

@@ -117,6 +117,10 @@ bool Renderer::renderFrame(const core::fractal::FractalParams& params, float tim
     const int targetW = static_cast<int>(window_->width() * renderScale_ * terrainQuality);
     const int targetH = static_cast<int>(window_->height() * renderScale_ * terrainQuality);
     ensureFramebuffer(targetW, targetH);
+    if (!fbo_ || width_ <= 0 || height_ <= 0) {
+        std::cerr << "[Renderer] Framebuffer not available (" << width_ << "x" << height_ << ")\n";
+        return false;
+    }
 
     const uint64_t camRev = camera_.revision();
     const bool animated =

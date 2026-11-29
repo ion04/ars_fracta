@@ -88,6 +88,7 @@ ControlPanel::ControlPanel(FractalParams& params, render::Camera& camera, float*
     colorModeIdx_ = std::clamp(params.colorMode, 0,
                                static_cast<int>(IM_ARRAYSIZE(kPalettes)) - 1);
     params.colorMode = colorModeIdx_;
+    themeIdx_ = ui::g_darkTheme ? 0 : 1;
 }
 
 // ---------------------------------------------------------------------------
@@ -177,9 +178,9 @@ void ControlPanel::draw() {
 
     // Высота закреплённого низа: подберите под свой шрифт (после loadFont/applyTheme).
     const ImGuiStyle& st = ImGui::GetStyle();
-    const float footerH = ImGui::GetFrameHeightWithSpacing() * 5.2f +
+   /* const float footerH = ImGui::GetFrameHeightWithSpacing() * 4.2f +
                           ImGui::GetTextLineHeightWithSpacing() * 2.0f +
-                          st.WindowPadding.y;
+                          st.WindowPadding.y;*/
 
     if (ImGui::BeginTabBar("tabs")) {
         const bool is3dFractal = params_->type != FractalType::Terrain3D &&
@@ -187,7 +188,7 @@ void ControlPanel::draw() {
         // прокручиваемая область для каждой вкладки
         auto tab = [&](const char* name, auto&& body) {
             if (ImGui::BeginTabItem(name)) {
-                ImGui::BeginChild("tabbody", ImVec2(0, -footerH), false);
+                ImGui::BeginChild("tabbody", ImVec2(0, 635.0f), false);
                 ImGui::Spacing();
                 body();
                 ImGui::EndChild();
@@ -325,7 +326,6 @@ void ControlPanel::drawCameraTab() {
 void ControlPanel::drawRenderTab() {
     if (!adaptive_) { ImGui::TextDisabled("Нет настроек"); return; }
     ImGui::Checkbox("Адаптивное разрешение", &adaptive_->enabled);
-    ui::tip("При движении камеры качество снижается до целевого FPS,\nкогда всё замерло — рендер в полном качестве");
     ImGui::BeginDisabled(!adaptive_->enabled);
     int idx = 1;
     const int fpsCount = IM_ARRAYSIZE(kTargetFpsVal);
@@ -360,6 +360,7 @@ void ControlPanel::drawFooter() {
         }
         *renderScale_ = pct / 100.0f;
         if (ui::headingFont) ImGui::PopFont();
+        ImGui::Spacing();
     }
 
     loadPresetsIntoList();
@@ -389,6 +390,18 @@ void ControlPanel::drawFooter() {
     if (ui::headingFont) ImGui::PopFont();
     if (dirty) ui::tip("Параметры изменены относительно пресета");
 
+    ImGui::Spacing();
+
+    static const char* kThemes[] = {"Тёмная", "Светлая"};
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    if (ui::headingFont) ImGui::PushFont(ui::headingFont);
+    if (ui::combo("Тема", &themeIdx_, kThemes, IM_ARRAYSIZE(kThemes))) {
+        bool dark = (themeIdx_ == 0);
+        ui::applyTheme(dark);
+        if (onThemeChange_) onThemeChange_(dark);
+    }
+    if (ui::headingFont) ImGui::PopFont();
+
     const float avail = ImGui::GetContentRegionAvail().x;
     const float spacing = ImGui::GetStyle().ItemSpacing.x;
     const float w = (avail - spacing * 2.0f) / 3.0f;
@@ -400,12 +413,12 @@ void ControlPanel::drawFooter() {
         savePreset(presets_[presetIndex_].label);
     ImGui::EndDisabled();
     ImGui::SameLine();
-    if (ImGui::Button("Сохранить\n  пресет", ImVec2(w, 0))) {
+    if (ImGui::Button("Сохранить\n   пресет", ImVec2(w, 0))) {
         saveError_ = false;
         ImGui::OpenPopup("save_as");
     }
     ImGui::SameLine();
-    if (ImGui::Button("Экспорт\n  PNG", ImVec2(w, 0)) && onScreenshot_)
+    if (ImGui::Button("Экспорт\n   PNG", ImVec2(w, 0)) && onScreenshot_)
         onScreenshot_();
     ImGui::PopStyleVar();
     if (ui::headingFont) ImGui::PopFont();

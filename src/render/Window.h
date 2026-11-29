@@ -38,6 +38,9 @@ public:
     GLFWwindow* handle() const { return window_; }
     int width() const { return width_; }
     int height() const { return height_; }
+    const Settings& settings() const { return settings_; }
+
+    void setFullscreen(bool fullscreen);
 
 private:
     static void onFramebufferResize(GLFWwindow* w, int fbWidth, int fbHeight);

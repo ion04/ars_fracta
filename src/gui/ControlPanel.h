@@ -35,6 +35,9 @@ public:
     // Вызывается из кнопки «Скриншот»; сам снимок делает рендерер.
     void setScreenshotCallback(std::function<void()> cb) { onScreenshot_ = std::move(cb); }
 
+    // Callback при смене темы (для сохранения в конфиг).
+    void setThemeChangeCallback(std::function<void(bool)> cb) { onThemeChange_ = std::move(cb); }
+
     void draw();
 
 private:
@@ -60,9 +63,11 @@ private:
     render::Camera* camera_ = nullptr;
     float* renderScale_ = nullptr;
     std::function<void()> onScreenshot_;
+    std::function<void(bool)> onThemeChange_;
 
     int typeIndex_ = 1;
     int colorModeIdx_ = 0;
+    int themeIdx_ = 0;
 
     AdaptiveSettings* adaptive_ = nullptr;
     float effectiveScale_ = 1.0f;

@@ -50,16 +50,11 @@ inline void loadFont(std::initializer_list<const char*> ttfPaths,
 }
 
 // ---------------------------------------------------------------------------
-//  Тема: один акцентный цвет, скругления, нормальные отступы.
-//  dpiScale — коэффициент масштаба окна (1.0 для 96 DPI). Чтобы шрифт не
-//  «отставал» от отступов, передавайте тот же dpiScale в loadFont(...).
-//  ВАЖНО: при dpiScale != 1.0 нужно так же масштабировать Layout.h
-//  (kPanelWidth/kStatusBarHeight), иначе панель окажется узкой под крупный
-//  шрифт. Сейчас приложение работает с dpiScale = 1.0.
+//  Тёмная тема (оригинальная)
 // ---------------------------------------------------------------------------
-inline void applyTheme(float dpiScale = 1.0f) {
+inline void applyDarkTheme(float dpiScale = 1.0f) {
     ImGuiStyle& s = ImGui::GetStyle();
-    s = ImGuiStyle();  // сброс к умолчаниям
+    s = ImGuiStyle();
 
     s.WindowPadding     = ImVec2(14, 14);
     s.FramePadding      = ImVec2(10, 7);
@@ -122,6 +117,87 @@ inline void applyTheme(float dpiScale = 1.0f) {
     c[ImGuiCol_TabUnfocusedActive]   = panelHover;
 
     s.ScaleAllSizes(dpiScale);
+}
+
+// ---------------------------------------------------------------------------
+//  Светлая тема
+// ---------------------------------------------------------------------------
+inline void applyLightTheme(float dpiScale = 1.0f) {
+    ImGuiStyle& s = ImGui::GetStyle();
+    s = ImGuiStyle();
+
+    s.WindowPadding     = ImVec2(14, 14);
+    s.FramePadding      = ImVec2(10, 7);
+    s.ItemSpacing       = ImVec2(10, 8);
+    s.ItemInnerSpacing  = ImVec2(8, 5);
+    s.IndentSpacing     = 16.0f;
+    s.ScrollbarSize     = 14.0f;
+    s.GrabMinSize       = 16.0f;
+
+    s.WindowRounding    = 0.0f;
+    s.ChildRounding     = 6.0f;
+    s.FrameRounding     = 5.0f;
+    s.PopupRounding     = 6.0f;
+    s.GrabRounding      = 5.0f;
+    s.ScrollbarRounding = 6.0f;
+    s.TabRounding       = 5.0f;
+    s.TabBorderSize     = 0.0f;
+
+    s.WindowBorderSize  = 0.0f;
+    s.FrameBorderSize   = 0.0f;
+    s.PopupBorderSize   = 1.0f;
+
+    const ImVec4 accent      (0.20f, 0.45f, 0.85f, 1.00f);
+    const ImVec4 accentActive(0.15f, 0.35f, 0.75f, 1.00f);
+    const ImVec4 bg          (0.96f, 0.96f, 0.97f, 1.00f);
+    const ImVec4 panel       (0.90f, 0.91f, 0.93f, 1.00f);
+    const ImVec4 panelHover  (0.82f, 0.84f, 0.87f, 1.00f);
+    const ImVec4 text        (0.12f, 0.13f, 0.15f, 1.00f);
+    const ImVec4 textDim     (0.45f, 0.48f, 0.54f, 1.00f);
+
+    ImVec4* c = s.Colors;
+    c[ImGuiCol_Text]                 = text;
+    c[ImGuiCol_TextDisabled]         = textDim;
+    c[ImGuiCol_WindowBg]             = bg;
+    c[ImGuiCol_ChildBg]              = ImVec4(0, 0, 0, 0);
+    c[ImGuiCol_PopupBg]              = ImVec4(0.92f, 0.93f, 0.94f, 0.98f);
+    c[ImGuiCol_Border]               = ImVec4(0, 0, 0, 0.08f);
+    c[ImGuiCol_FrameBg]              = panel;
+    c[ImGuiCol_FrameBgHovered]       = panelHover;
+    c[ImGuiCol_FrameBgActive]        = panelHover;
+    c[ImGuiCol_SliderGrab]           = accent;
+    c[ImGuiCol_SliderGrabActive]     = accentActive;
+    c[ImGuiCol_CheckMark]            = accent;
+    c[ImGuiCol_Button]               = panel;
+    c[ImGuiCol_ButtonHovered]        = accent;
+    c[ImGuiCol_ButtonActive]         = accentActive;
+    c[ImGuiCol_Header]               = panel;
+    c[ImGuiCol_HeaderHovered]        = panelHover;
+    c[ImGuiCol_HeaderActive]         = panelHover;
+    c[ImGuiCol_Separator]            = ImVec4(0, 0, 0, 0.08f);
+    c[ImGuiCol_ScrollbarBg]          = ImVec4(0, 0, 0, 0);
+    c[ImGuiCol_ScrollbarGrab]        = ImVec4(0, 0, 0, 0.15f);
+    c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0, 0, 0, 0.25f);
+    c[ImGuiCol_ScrollbarGrabActive]  = accent;
+    c[ImGuiCol_TextSelectedBg]       = ImVec4(accent.x, accent.y, accent.z, 0.35f);
+    c[ImGuiCol_Tab]                  = panel;
+    c[ImGuiCol_TabHovered]           = panelHover;
+    c[ImGuiCol_TabActive]            = accent;
+    c[ImGuiCol_TabUnfocused]         = panel;
+    c[ImGuiCol_TabUnfocusedActive]   = panelHover;
+
+    s.ScaleAllSizes(dpiScale);
+}
+
+// ---------------------------------------------------------------------------
+//  Переключатель темы
+// ---------------------------------------------------------------------------
+inline bool g_darkTheme = true;
+
+inline void applyTheme(bool dark, float dpiScale = 1.0f) {
+    g_darkTheme = dark;
+    if (dark) applyDarkTheme(dpiScale);
+    else      applyLightTheme(dpiScale);
 }
 
 // ---------------------------------------------------------------------------

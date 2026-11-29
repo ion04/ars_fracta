@@ -3,9 +3,11 @@
 #include <memory>
 #include <vector>
 #include <cstdint>
+#include <string>
 
 #include "core/fractal/Fractal.h"
-#include "gui/ControlPanel.h"   // ControlPanel + AdaptiveSettings
+#include "gui/ControlPanel.h"
+#include "utils/Config.h"
 
 struct GLFWwindow;
 
@@ -26,7 +28,7 @@ public:
     explicit MainWindow(render::Window& window);
     ~MainWindow();
 
-    bool init();
+    bool init(const utils::ConfigData& config, const std::string& configPath);
     void runFrame(float deltaTime);
 
     const core::fractal::FractalParams& params() const { return params_; }
@@ -44,6 +46,7 @@ public:
     void saveScreenshot();
 
 private:
+    void saveConfig();
     void handleInput(float deltaTime);
 
     render::Window* window_ = nullptr;
@@ -69,6 +72,8 @@ private:
     float motionScale_ = 0.0f;  // 0 = не инициализирован (сброшен в статике)
     double startTime_ = 0.0;  // начало отсчёта времени сцены (для uTime)
     float frameMs_ = 0.0f;  // EMA чистого времени рендера FBO (без vsync)
+
+    std::string configPath_;
 };
 
 } // namespace ars::gui

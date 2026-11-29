@@ -13,6 +13,7 @@ struct ConfigData {
     int windowWidth = 1280;
     int windowHeight = 720;
     core::fractal::FractalParams fractal;
+    bool darkTheme = true;
 };
 
 /**

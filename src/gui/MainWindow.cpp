@@ -48,15 +48,24 @@ void MainWindow::applyDefaultCamera() {
 bool MainWindow::renderScreenshot(std::vector<std::uint8_t>& pixels,
                                   int& width, int& height) {
     if (!renderer_) return false;
-    // Снимок рендерим в полном разрешении: адаптивный масштаб в runFrame
-    // на первом кадре режет буфер до ~200k пикселей, что не нужно для снимка.
     motionScale_ = 0.0f;
-    renderer_->setRenderScale(1.0f);
-    if (!renderer_->renderFrame(params_, 0.0f)) return false;
-    if (!renderer_->captureFrame(pixels)) return false;
-    width = renderer_->width();
-    height = renderer_->height();
-    return true;
+
+    const float scales[] = {1.0f, 0.75f, 0.5f, 0.33f};
+    for (float scale : scales) {
+        renderer_->setRenderScale(scale);
+        renderer_->renderFrame(params_, 0.0f);
+        if (renderer_->captureFrame(pixels)) {
+            width = renderer_->width();
+            height = renderer_->height();
+            if (scale < 1.0f) {
+                utils::Logger::instance().info("Скриншот: сохранён в уменьшенном разрешении (" +
+                    std::to_string(static_cast<int>(scale * 100)) + "%)");
+            }
+            return true;
+        }
+    }
+    utils::Logger::instance().error("Скриншот: не удалось сохранить ни при каком разрешении");
+    return false;
 }
 
 void MainWindow::saveScreenshot() {
@@ -95,7 +104,9 @@ MainWindow::~MainWindow() {
     }
 }
 
-bool MainWindow::init() {
+bool MainWindow::init(const utils::ConfigData& config, const std::string& configPath) {
+    configPath_ = configPath;
+
     renderer_ = std::make_unique<render::Renderer>(*window_);
     if (!renderer_->init()) {
         utils::Logger::instance().error("Рендерер: не удалось инициализировать");
@@ -115,7 +126,7 @@ bool MainWindow::init() {
                   "C:/Windows/Fonts/arial.ttf",
                   "C:/Windows/Fonts/tahoma.ttf",
                   "C:/Windows/Fonts/consola.ttf"});
-    ui::applyTheme();
+    ui::applyTheme(config.darkTheme);
 
     if (!ImGui_ImplGlfw_InitForOpenGL(window_->handle(), true)) {
         std::cerr << "[MainWindow] ImGui_ImplGlfw_InitForOpenGL failed\n";
@@ -131,6 +142,14 @@ bool MainWindow::init() {
     controlPanel_ = std::make_unique<ControlPanel>(params_, renderer_->camera(),
                                                     &renderScale_, &adaptive_);
     controlPanel_->setScreenshotCallback([this] { saveScreenshot(); });
+    controlPanel_->setThemeChangeCallback([this](bool dark) {
+        utils::ConfigData cfg;
+        cfg.windowWidth = window_->width();
+        cfg.windowHeight = window_->height();
+        cfg.fractal = params_;
+        cfg.darkTheme = dark;
+        utils::Config::save(configPath_, cfg);
+    });
     viewport_ = std::make_unique<Viewport>(*renderer_, params_);
 
     startTime_ = glfwGetTime();
@@ -269,6 +288,16 @@ void MainWindow::handleInput(float deltaTime) {
     if (glfwGetKey(w, GLFW_KEY_D) == GLFW_PRESS) renderer_->camera().moveRight(speed);
     if (glfwGetKey(w, GLFW_KEY_Q) == GLFW_PRESS) renderer_->camera().moveUp(-speed);
     if (glfwGetKey(w, GLFW_KEY_E) == GLFW_PRESS) renderer_->camera().moveUp(speed);
+}
+
+void MainWindow::saveConfig() {
+    if (configPath_.empty()) return;
+    utils::ConfigData cfg;
+    cfg.windowWidth = window_->width();
+    cfg.windowHeight = window_->height();
+    cfg.fractal = params_;
+    cfg.darkTheme = ui::g_darkTheme;
+    utils::Config::save(configPath_, cfg);
 }
 
 } // namespace ars::gui
