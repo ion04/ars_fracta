@@ -8,7 +8,7 @@
 
 ## Возможности
 
-- **Интерактивная визуализация в реальном времени** (ray marching в фрагментном шейдере):
+- **Интерактивная визуализация в реальном времени** в OpenGL с вычислением цвета во фрагментном шейдере:
   - **Мандельброт 2D** — классическое множество Мандельброта (2D escape-time)
   - **Мандельброт 3D** — трёхмерная фрактальная сфера (Mandelbulb 3D)
   - **Губка Менгера** — фрактальный куб (итераций до 12)
@@ -16,10 +16,10 @@
   - **Пейзаж** — процедурный ландшафт с деревьями, скалами, ambient occlusion, облаками, туманом, циклом суток
   - **Морское побережье** — береговая линия вдоль границы множества Мандельброта с волнами Герстнера, каустикой, пеной
 - Плавная орбитальная камера с EMA-сглаживанием и адаптивными границами
-- **Адаптивное разрешение**: 30+ FPS для анимированных сцен, 45+ FPS при интерактивном движении
+- **Адаптивное разрешение**: масштаб кадра подстраивается под время отрисовки. При движении камеры цель по умолчанию составляет 45 FPS. Для фоновой анимации используются пороги 30–35 мс
 - GUI на **Dear ImGui**: панель параметров с вкладками, пресеты (JSON), статусная строка
-- Сохранение скриншотов в PNG (stb_image), конфигурация приложения (nlohmann/json)
-- Headless-рендер: `ars_fracta.exe --screenshot out.png [preset.json]`
+- Сохранение снимков в PNG (stb_image_write), конфигурация приложения (nlohmann/json)
+- Командный экспорт PNG с возможностью указать JSON-пресет
 - Иконка окна (16/32/48/256 PNG) и автосохранение конфига при выходе
 - **Модульная шейдерная система**: кастомный препроцессор `#include` для GLSL, Uniform Buffer Object (std140)
 - Запуск в полноэкранном режиме (primary monitor)
@@ -57,10 +57,23 @@ cmake --build build --target ars_fracta
 
 > Зависимости (GLAD, GLFW, GLM, Dear ImGui, stb, nlohmann/json) скачиваются автоматически через `FetchContent` — первая конфигурация требует интернет (~2 мин).
 
-### Headless-рендер (без GUI)
-```sh
-ars_fracta.exe --screenshot terrain.png assets/presets/landscape.json
-```
+### Командный экспорт PNG
+
+Запускайте команды из корня репозитория. Приложение создаёт окно GLFW и контекст OpenGL, формирует снимок и завершает работу. Для экспорта нужно графическое окружение.
+
+~~~powershell
+# MinGW-w64
+.\build\ars_fracta.exe --screenshot terrain.png assets/presets/landscape.json
+# Visual Studio
+.\build\Release\ars_fracta.exe --screenshot terrain.png assets/presets/landscape.json
+~~~
+
+~~~sh
+# Linux/macOS
+./build/ars_fracta --screenshot terrain.png assets/presets/landscape.json
+~~~
+
+Последний аргумент необязателен. Без пресета используются настройки из `config.json` в рабочем каталоге, если файл доступен, либо значения по умолчанию.
 
 ## Тесты
 
@@ -69,12 +82,16 @@ ars_fracta.exe --screenshot terrain.png assets/presets/landscape.json
 mingw32-make -C build test_core
 .\build\test_core.exe
 
-# CMake (любой генератор)
+# Makefiles или Ninja
 cmake --build build --target test_core
 ctest --test-dir build --output-on-failure
+
+# Visual Studio
+cmake --build build --config Release --target test_core
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-### Headless-сборка с `-Werror` (проверка без GUI)
+### Сборка тестов без GUI с предупреждениями как ошибками
 ```sh
 cmake -G "MinGW Makefiles" -S . -B build-quality-werror \
   -DARS_FRACTA_BUILD_GUI=OFF -DARS_FRACTA_BUILD_TESTS=ON \
@@ -87,7 +104,17 @@ cmake --build build-quality-werror
 - математику фракталов (Complex, Vector3, Distance Estimation)
 - фоновые CPU-задачи с отменой и переносом исключений
 - валидацию параметров фракталов и JSON round-trip
-- проверку модульной структуры шейдеров (UBO, отсутствие hardcoded литерулов)
+- проверки исходного текста шейдеров, включая использование UBO для плотности тумана
+
+## Документация API
+
+Установите Doxygen и запустите конфигурацию CMake. Если Doxygen найден, CMake добавляет цель `docs`.
+
+```sh
+cmake --build build --target docs
+```
+
+Откройте `build/docs/html/index.html`. Если при конфигурации выбран другой каталог сборки, подставьте его вместо `build`.
 
 ## Структура проекта
 
@@ -111,8 +138,7 @@ cmake --build build-quality-werror
 │   │   ├── landscape.json
 │   │   ├── coast.json
 │   │   └── menger_sponge.json
-│   ├── icon/                         # PNG-иконки окна (16/32/48/256) + .ico
-│   └── fonts/                        # Inter-Regular.ttf (кириллица)
+│   └── icon/                         # PNG-иконки окна и файл .ico
 ├── src/
 │   ├── main.cpp
 │   ├── core/
@@ -135,7 +161,8 @@ cmake --build build-quality-werror
 | Панорамирование | ПКМ + drag |
 | Зум | Колесо мыши |
 | Движение вперёд/назад/вбок | W / A / S / D |
-| Вверх / вниз | Q / E |
+| Вверх / вниз | E / Q |
+| Полноэкранный / оконный режим | F11 |
 | Автовращение (кроме пейзажа/берега) | чекбокс в вкладке «Камера» |
 | Сброс камеры / Вид сверху | кнопки в вьюпорте |
 | Выход | ESC |
@@ -151,7 +178,7 @@ cmake --build build-quality-werror
 - **Статус-бар** (внизу): FPS, время кадра (ms)
 
 ### Пресеты
-- Сохранение/загрузка JSON через вкладку «Пресеты» внизу панели
+- Загрузка, сохранение и замена пресетов JSON в разделе «Пресет» внизу панели управления
 - Примеры в `assets/presets/`: `mandelbrot2d.json`, `landscape.json`, `coast.json`, `menger_sponge.json`, `mandelbulb3d.json`, `julia3d.json`
 
 ## Технические детали

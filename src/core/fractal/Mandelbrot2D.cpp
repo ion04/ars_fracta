@@ -22,7 +22,7 @@ double Mandelbrot2D::smoothEscapeTime(const math::Complex& c, int maxIter,
     for (int i = 0; i < maxIter; ++i) {
         z = z.squared() + c;
         if (z.magnitudeSquared() > r2) {
-            // nu = log2(log2(|z|))
+            // nu = log2(ln(|z|))
             const double nu = std::log2(std::log(z.magnitudeSquared()) * 0.5);
             return static_cast<double>(i) + 1.0 - nu;
         }

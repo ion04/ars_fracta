@@ -31,10 +31,8 @@ FractalParams sanitizeParams(const FractalParams& raw) {
         }
         default: {
             // Terrain3D / Coast3D генерируются только шейдером, CPU-класса нет.
-            // Автовращение — UI-режим только для 3D-фракталов (0..3): на
-            // «пейзаже»/«побережье» чекбокса нет, а висящий флаг крутил бы
-            // камеру (MainWindow вызывает camera().orbit() пока autoRotate).
-            // Единая точка сброса закрывает и стартовый config.json, и пресеты.
+            // Для пейзажа и побережья флаг сбрасывается при проверке
+            // параметров из конфигурации или пресета.
             FractalParams out = raw;
             out.autoRotate = false;
             return out;

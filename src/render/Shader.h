@@ -20,6 +20,12 @@ public:
     Shader(Shader&& o) noexcept;
     Shader& operator=(Shader&& o) noexcept;
 
+    /// @brief Загрузить и скомпоновать шейдерную программу с раскрытием включений фрагментного шейдера.
+    /// @pre В вызывающем потоке активен контекст OpenGL.
+    /// @param vertexPath Путь к вершинному шейдеру.
+    /// @param fragmentPath Путь к фрагментному шейдеру.
+    /// @return `true` после успешной компоновки. При ошибке чтения, компиляции
+    /// или компоновки возвращает `false`. Прежняя программа удаляется до загрузки.
     bool loadFromFiles(const std::string& vertexPath, const std::string& fragmentPath);
     void use() const;
 

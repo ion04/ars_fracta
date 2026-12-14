@@ -1,9 +1,10 @@
 PROJECT_NAME           = "ars_fracta"
-OUTPUT_DIRECTORY       = @DOXYGEN_OUTPUT_DIRECTORY@
-INPUT                  = @CMAKE_CURRENT_SOURCE_DIR@/src
+OUTPUT_DIRECTORY       = "@DOXYGEN_OUTPUT_DIRECTORY@"
+INPUT                  = "@CMAKE_CURRENT_SOURCE_DIR@/src"
 RECURSIVE              = YES
-FILE_PATTERNS          = *.h *.hpp
+FILE_PATTERNS          = *.h *.hpp *.cpp
 EXTRACT_ALL             = YES
 QUIET                  = YES
+WARN_IF_DOC_ERROR      = YES
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO

@@ -15,10 +15,18 @@ public:
         params_.iterations = 255;
     }
 
-    /// Классический escape-time алгоритм: номер итерации, на которой точка уходит за радиус.
+    /// @brief Найти первую итерацию, на которой орбита Мандельброта выходит за заданный радиус.
+    /// @param c Точка комплексной плоскости.
+    /// @param maxIter Предельное число итераций.
+    /// @param escapeRadius Радиус выхода.
+    /// @return Индекс итерации с нуля либо `maxIter`, если выхода не произошло.
     static int escapeTime(const math::Complex& c, int maxIter = 255, double escapeRadius = 2.0);
 
-    /// Сглаженный (дробный) escape-time для красивого градиента.
+    /// @brief Вычислить сглаженное время выхода для непрерывного градиента.
+    /// @param c Точка комплексной плоскости.
+    /// @param maxIter Предельное число итераций.
+    /// @param escapeRadius Радиус выхода, больше единицы для определения логарифма.
+    /// @return Дробное время выхода либо `maxIter`, если выхода не произошло.
     static double smoothEscapeTime(const math::Complex& c, int maxIter = 255,
                                    double escapeRadius = 2.0);
 

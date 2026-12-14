@@ -26,10 +26,8 @@
 
 namespace ars::gui {
 
-// Автовращение — режим только 3D-фракталов (0..3). Для «пейзажа»/«побережья»
-// (перекрытие типов 4/5, где камера закреплена своим видом) вращение не
-// применяется никогда, даже если флаг autoRotate попал в параметры из
-// config.json/пресета (доп. страховка к sanitizeParams).
+// Пейзаж и побережье исключены из автовращения, даже если флаг включён
+// в загруженной конфигурации или пресете.
 static bool isAutoRotateSupported(core::fractal::FractalType type) {
     return type != core::fractal::FractalType::Terrain3D &&
            type != core::fractal::FractalType::Coast3D;
@@ -192,7 +190,7 @@ void MainWindow::runFrame(float deltaTime) {
     float effectiveScale = renderScale_;
     if (needsAdaptiveScale) {
         // Интерактивное движение: целевой FPS из настроек.
-        // Фоновая анимация: не ниже ~30 FPS.
+        // Фоновая анимация: пороги времени кадра 30 и 35 мс.
         const float targetMs = 1000.0f / static_cast<float>(
                                               std::max(adaptive_.targetFps, 1));
         const float kLowerMs = userInteraction ? targetMs : 30.0f;
